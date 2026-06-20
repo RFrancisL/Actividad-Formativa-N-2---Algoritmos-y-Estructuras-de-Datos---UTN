@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Pieza no encontrada — MundialCollector{% endblock %}
+{% block content %}
+<div class="container" style="padding:90px 0; text-align:center;">
+  <span class="eyebrow">Error 404</span>
+  <h1 style="font-size:2.2rem; margin-top:14px; color:var(--cream-text);">Esa pieza no está en el catálogo</h1>
+  <p style="color:var(--muted); margin-top:10px;">Puede que se haya dado de baja o que el código no exista.</p>
+  <a class="btn btn-primary" style="display:inline-block; margin-top:24px;" href="{{ url_for('index') }}">Volver al catálogo</a>
+</div>
+{% endblock %}

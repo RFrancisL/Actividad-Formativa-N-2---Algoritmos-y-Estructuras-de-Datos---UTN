@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ item.nombre }} — MundialCollector{% endblock %}
+{% block content %}
+
+<div class="container">
+  <div class="breadcrumb">
+    <a href="{{ url_for('index') }}">Catálogo</a> ·
+    <a href="{{ url_for('index') }}?categoria={{ item.codigo_categoria }}#catalogo">{{ categoria.nombre_categoria }}</a> ·
+    N.º {{ item.codigo_item }}
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-visual">
+      <div class="postmark-big">{{ item.mundial_anio }}<br>{{ item.mundial_sede }}</div>
+      <div class="icon-big">{{ categoria.icono }}</div>
+      <div class="ticket-code">REGISTRO ITEMCOLECCION · CLAVE codigo_item = {{ item.codigo_item }}</div>
+    </div>
+
+    <div class="detail-info">
+      <span class="eyebrow">{{ categoria.nombre_categoria }} · Mundial {{ item.mundial_anio }}</span>
+      <h1>{{ item.nombre }}</h1>
+      <p class="desc">{{ item.descripcion }}</p>
+
+      <div class="spec-table">
+        <div class="spec-row"><span>Mundial / sede</span><span>{{ item.mundial_anio }} — {{ item.mundial_sede }}</span></div>
+        <div class="spec-row"><span>Estado de conservación</span><span>{{ item.estado_conservacion }}</span></div>
+        <div class="spec-row"><span>Pieza original</span><span>{{ "Sí" if item.es_original else "Réplica" }}</span></div>
+        <div class="spec-row"><span>Unidades disponibles</span><span>{{ item.cantidad_disponible }}</span></div>
+        <div class="spec-row"><span>Acepta intercambio</span><span>{{ "Sí" if item.disponible_para_intercambio else "No" }}</span></div>
+        <div class="spec-row"><span>Publicado</span><span>{{ item.fecha_publicacion.strftime('%d/%m/%Y') }}</span></div>
+      </div>
+
+      <div class="price-box">
+        <span class="price">USD {{ "%.2f"|format(item.precio) }}</span>
+        <button class="btn btn-primary" onclick="abrirModal('venta', '{{ item.nombre }}', {{ item.codigo_item }})">Comprar</button>
+        {% if item.disponible_para_intercambio %}
+        <button class="btn btn-ghost" onclick="abrirModal('intercambio', '{{ item.nombre }}', {{ item.codigo_item }})">Proponer intercambio</button>
+        {% endif %}
+      </div>
+
+      <div class="seller-card">
+        <div class="avatar">{{ vendedor.nombre_completo[0] }}</div>
+        <div>
+          <div class="name">@{{ vendedor.nombre_usuario }}</div>
+          <div class="sub">{{ vendedor.pais }} · ⭐ {{ vendedor.calificacion_promedio }} de calificación</div>
+        </div>
+      </div>
+
+      <button class="raw-toggle" onclick="alternarRegistroEnBruto()">🗂 Ver registro en bruto (estructura de datos)</button>
+
+      <div class="raw-panel" id="panel-registro">
+        <h4>ItemColeccion (clave: codigo_item)</h4>
+        <table>
+          {% for nombre, tipo, valor in registro_item %}
+          <tr>
+            <td class="f-name">{{ nombre }}</td>
+            <td class="f-type">{{ tipo }}</td>
+            <td class="f-val">{{ valor }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+
+        <h4>Usuario vendedor (clave: codigo_usuario)</h4>
+        <table>
+          {% for nombre, tipo, valor in registro_vendedor %}
+          <tr>
+            <td class="f-name">{{ nombre }}</td>
+            <td class="f-type">{{ tipo }}</td>
+            <td class="f-val">{{ valor }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+
+        <h4>Categoria (clave: codigo_categoria)</h4>
+        <table>
+          {% for nombre, tipo, valor in registro_categoria %}
+          <tr>
+            <td class="f-name">{{ nombre }}</td>
+            <td class="f-type">{{ tipo }}</td>
+            <td class="f-val">{{ valor }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

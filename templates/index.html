@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Mercado de colección mundialista</span>
+      <h1>Cada Mundial dejó algo <em>para guardar</em>.<br>Encontralo, vendelo o cambialo.</h1>
+      <p class="lead">Figuritas, álbumes, camisetas, entradas, pelotas oficiales, monedas, estampillas, afiches y autógrafos — catalogados pieza por pieza, desde Uruguay 1930 hasta Qatar 2022.</p>
+
+      <div class="hero-stats">
+        <div><b>{{ total_piezas }}</b><span>Piezas catalogadas</span></div>
+        <div><b>{{ mundiales|length }}</b><span>Mundiales representados</span></div>
+        <div><b>{{ total_usuarios }}</b><span>Coleccionistas activos</span></div>
+      </div>
+
+      <form class="quicksearch" action="{{ url_for('index') }}" method="get">
+        <input type="text" name="q" placeholder="Ej: Maradona, Telstar, Qatar 2022…" value="{{ filtros.q or '' }}">
+        <button type="submit">Buscar</button>
+      </form>
+    </div>
+
+    <div class="hero-collage" aria-hidden="true">
+      <div class="stub mini-stub">
+        <div class="stub-main">
+          <div class="stub-cat">🧩 Figurita</div>
+          <div class="stub-title">Maradona — México 86</div>
+        </div>
+      </div>
+      <div class="stub mini-stub">
+        <div class="stub-main">
+          <div class="stub-cat">🎫 Entrada</div>
+          <div class="stub-title">Final — Uruguay 1930</div>
+        </div>
+      </div>
+      <div class="stub mini-stub">
+        <div class="stub-main">
+          <div class="stub-cat">🪙 Moneda</div>
+          <div class="stub-title">Edición — Qatar 2022</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="catalogo" style="padding-top:0;">
+  <div class="container">
+
+    <div class="filters">
+      <div class="filters-row">
+        <div class="chip-scroll">
+          <a class="chip {{ 'is-active' if not filtros.mundial }}"
+             href="{{ url_for('index', categoria=filtros.categoria, estado=filtros.estado, pais=filtros.pais, q=filtros.q) }}#catalogo">Todos los Mundiales</a>
+          {% for anio in mundiales %}
+          <a class="chip {{ 'is-active' if filtros.mundial == anio }}"
+             href="{{ url_for('index', mundial=(None if filtros.mundial == anio else anio), categoria=filtros.categoria, estado=filtros.estado, pais=filtros.pais, q=filtros.q) }}#catalogo">{{ anio }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="filters-row" style="margin-top:10px;">
+        <div class="chip-scroll">
+          {% for cod, cat in categorias.items() %}
+          <a class="chip {{ 'is-active' if filtros.categoria == cod }}"
+             href="{{ url_for('index', mundial=filtros.mundial, categoria=(None if filtros.categoria == cod else cod), estado=filtros.estado, pais=filtros.pais, q=filtros.q) }}#catalogo">{{ cat.icono }} {{ cat.nombre_categoria }}</a>
+          {% endfor %}
+        </div>
+
+        <form method="get" action="{{ url_for('index') }}#catalogo" style="display:flex; gap:8px;">
+          <input type="hidden" name="mundial" value="{{ filtros.mundial or '' }}">
+          <input type="hidden" name="categoria" value="{{ filtros.categoria or '' }}">
+          <input type="hidden" name="q" value="{{ filtros.q or '' }}">
+          <select name="estado" onchange="this.form.submit()">
+            <option value="">Estado: todos</option>
+            {% for e in estados_conservacion %}
+            <option value="{{ e }}" {{ 'selected' if filtros.estado == e }}>{{ e }}</option>
+            {% endfor %}
+          </select>
+          <select name="pais" onchange="this.form.submit()">
+            <option value="">País: todos</option>
+            {% for p in paises %}
+            <option value="{{ p }}" {{ 'selected' if filtros.pais == p }}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </form>
+
+        {% if filtros.mundial or filtros.categoria or filtros.estado or filtros.pais or filtros.q %}
+        <a class="chip clear-link" href="{{ url_for('index') }}#catalogo">✕ Limpiar filtros</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="results-count"><b>{{ tarjetas|length }}</b> pieza{{ 's' if tarjetas|length != 1 }} encontrada{{ 's' if tarjetas|length != 1 }}</p>
+
+    <div class="catalog-grid">
+      {% for t in tarjetas %}
+      <a class="stub catalog-card" href="{{ url_for('producto', codigo_item=t.item.codigo_item) }}">
+        <div class="stub-main">
+          <div class="stub-cat">{{ t.categoria.icono }} {{ t.categoria.nombre_categoria }}</div>
+          <div class="stub-title">{{ t.item.nombre }}</div>
+          <div class="stub-meta">Mundial {{ t.item.mundial_anio }} · {{ t.item.mundial_sede }} · {{ t.item.estado_conservacion }}</div>
+          <div class="stub-tags">
+            {% if t.item.es_original %}<span class="tag">Original</span>{% endif %}
+            {% if t.item.disponible_para_intercambio %}<span class="tag tag-exchange">Acepta intercambio</span>{% endif %}
+          </div>
+          <div class="stub-footer">
+            <span class="stub-price">USD {{ "%.0f"|format(t.item.precio) }}</span>
+            <span class="stub-seller">@{{ t.vendedor.nombre_usuario }} · {{ t.vendedor.pais }}</span>
+          </div>
+        </div>
+        <div class="stub-control">
+          <span class="stub-code">N.º {{ t.item.codigo_item }}</span>
+          <span class="stub-postmark">{{ t.item.mundial_anio }}</span>
+        </div>
+      </a>
+      {% else %}
+      <div class="empty-state">
+        <span class="eyebrow">Sin resultados</span>
+        No encontramos piezas con esos filtros. Probá quitar alguno.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="como-funciona" class="alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Proceso</span>
+      <h2>Tres pasos, sin vueltas</h2>
+      <p>Así se mueve cada pieza dentro de la plataforma, de un álbum a otro.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01</span>
+        <h3>Publicá tu pieza</h3>
+        <p>Cargás nombre, categoría, Mundial, estado de conservación y precio. El sistema le asigna un código único e irrepetible.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h3>Recibí ofertas</h3>
+        <p>Otros coleccionistas pueden comprarla directamente o proponerte un intercambio por una pieza de su propia colección.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h3>Cerrá la operación</h3>
+        <p>Aceptás la propuesta que más te convenga y la pieza, o el intercambio, queda registrado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="actividad">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">En vivo</span>
+      <h2>Actividad reciente</h2>
+      <p>Las últimas ventas e intercambios cerrados entre coleccionistas.</p>
+    </div>
+    <div class="activity-list">
+      {% for a in actividad %}
+      <div class="activity-item">
+        <span class="badge {{ 'badge-venta' if a.op.tipo_operacion == 'V' else 'badge-intercambio' }}">
+          {{ 'VENTA' if a.op.tipo_operacion == 'V' else 'INTERCAMBIO' }}
+        </span>
+        <span>
+          {% if a.op.tipo_operacion == 'V' %}
+            <b>{{ a.comprador.nombre_completo }}</b> compró «{{ a.item_ofrecido.nombre }}» a <b>{{ a.vendedor.nombre_completo }}</b> por USD {{ "%.0f"|format(a.op.monto_total) }}.
+          {% else %}
+            <b>{{ a.comprador.nombre_completo }}</b> ofreció «{{ a.item_solicitado.nombre if a.item_solicitado else 'una pieza propia' }}» a cambio de «{{ a.item_ofrecido.nombre }}» de <b>{{ a.vendedor.nombre_completo }}</b>.
+          {% endif %}
+        </span>
+        <span class="when">{{ a.op.fecha_operacion.strftime('%d/%m/%Y') }} · {{ a.op.estado_operacion }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="modelo-datos" class="alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Detrás de la plataforma</span>
+      <h2>El modelo de datos</h2>
+      <p>MundialCollector se apoya en cuatro registros. Cada uno tiene una clave principal —el dato que lo identifica sin ambigüedad— y se conecta con los demás mediante claves foráneas.</p>
+    </div>
+    <div class="model-grid">
+      <div class="model-card">
+        <h3>ItemColeccion</h3>
+        <div class="pk-field">Clave: codigo_item</div>
+        <ul>
+          <li>nombre, descripción</li>
+          <li>mundial_anio, mundial_sede</li>
+          <li>estado_conservacion, precio</li>
+          <li>disponible_para_intercambio</li>
+          <li>codigo_vendedor → Usuario</li>
+          <li>codigo_categoria → Categoria</li>
+        </ul>
+      </div>
+      <div class="model-card">
+        <h3>Usuario</h3>
+        <div class="pk-field">Clave: codigo_usuario</div>
+        <ul>
+          <li>nombre_usuario, nombre_completo</li>
+          <li>pais, email</li>
+          <li>calificacion_promedio</li>
+          <li>es_administrador</li>
+        </ul>
+      </div>
+      <div class="model-card">
+        <h3>Categoria</h3>
+        <div class="pk-field">Clave: codigo_categoria</div>
+        <ul>
+          <li>nombre_categoria</li>
+          <li>descripcion_categoria</li>
+        </ul>
+      </div>
+      <div class="model-card">
+        <h3>Operacion</h3>
+        <div class="pk-field">Clave: codigo_operacion</div>
+        <ul>
+          <li>tipo_operacion ('V' / 'I')</li>
+          <li>codigo_item_ofrecido / solicitado</li>
+          <li>codigo_comprador / vendedor</li>
+          <li>estado_operacion</li>
+        </ul>
+      </div>
+    </div>
+    <p href="{{ url_for('index') }}#valores_reales" style="margin-top:40px; ">
+      Entrá a cualquier pieza del catálogo y abrí "Ver registro en bruto" para ver los valores reales de estos campos.
+    </p>
+  </div>
+</section>
+
+{% endblock %}
